@@ -32,7 +32,7 @@ pub(crate) const COLOR: (u8, u8, u8) = (180, 140, 247);
 
 #[derive(Parser)]
 #[command(
-    version = "0.3.1",
+    version = "0.3.2",
     about = "A command to dispatch a kubernetes job from a cronjob spec"
 )]
 pub struct Cli {
@@ -210,7 +210,9 @@ impl Cli {
                     let new_value = ui::text(
                         &format!("Env for {}: ", name.truecolor(COLOR.0, COLOR.1, COLOR.2)),
                         Some(literal),
-                    )?;
+                    )
+                    .map(|v| v.trim().to_string())?;
+
                     *kind = EnvKind::Literal(new_value);
                 }
             }

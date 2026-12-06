@@ -4,19 +4,18 @@ use k8s_openapi::api::{apps::v1::Deployment, batch::v1::JobSpec};
 
 impl TemplateSpecOps for Deployment {
     fn get_template_spec(&mut self) -> Option<JobTemplateSpec> {
-        self.spec.as_mut().map(|dep| {
-            // Update the spec restart policy
-            if let Some(spec) = dep.template.spec.as_mut() {
-                spec.restart_policy = Some("Never".to_string());
-            }
+        if let Some(spec) = self.spec.template.spec.as_mut() {
+            spec.restart_policy = Some("Never".to_string());
 
-            JobTemplateSpec {
-                metadata: dep.template.metadata.clone(),
+            return Some(JobTemplateSpec {
+                metadata: self.spec.template.metadata.clone(),
                 spec: Some(JobSpec {
-                    template: dep.template.clone(),
+                    template: self.spec.template.clone(),
                     ..Default::default()
                 }),
-            }
-        })
+            });
+        }
+
+        None
     }
 }
